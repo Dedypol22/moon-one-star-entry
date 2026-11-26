@@ -118,8 +118,13 @@ def main() -> int:
     if len(line) > 120:
         print("error: LINE exceeds 120 characters", file=sys.stderr)
         return 1
-    if "\n" in line or "\r" in line:
-        print("error: LINE must be a single line", file=sys.stderr)
+    if "\n" in line or "\r" in line or any(
+        ord(ch) < 0x20 or ord(ch) == 0x7F for ch in line
+    ):
+        print(
+            "error: LINE must be a single line with no control characters",
+            file=sys.stderr,
+        )
         return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
